@@ -321,7 +321,7 @@ h1{
   letter-spacing:.01em;
 }
 .lines p.last .w{
-  background:linear-gradient(95deg, #ffe0a0, #ffb59d 52%, #ff8fb0);
+  background:linear-gradient(95deg, #fff1c2, #ffc9b5 52%, #ffa6c4);
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
@@ -902,7 +902,7 @@ html.lite .heart-end{animation:none}
             <stop offset="100%" stop-color="#e8527a" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <path class="hh-fill" d="M100 165C20 110-5 55 35 28 62 10 90 25 100 48 110 25 138 10 165 28 205 55 180 110 100 165Z"/>
+        <path class="hh-fill" fill="url(#hhFill)" d="M100 165C20 110-5 55 35 28 62 10 90 25 100 48 110 25 138 10 165 28 205 55 180 110 100 165Z"/>
         <path class="hh-line" pathLength="1" d="M100 165C20 110-5 55 35 28 62 10 90 25 100 48 110 25 138 10 165 28 205 55 180 110 100 165Z"/>
         <path class="hh-dots" pathLength="1" d="M100 172C14 114-14 52 32 20 62 0 92 18 100 42 108 18 138 0 168 20 214 52 186 114 100 172Z"/>
       </svg>
@@ -1933,6 +1933,7 @@ function mulai(skipBuild) {
   if (!skipBuild) tanam();
   tulis();
   later(function() { bloomAura.classList.add("lit"); }, 2600);
+  later(function() { heartHalo.classList.add("on"); }, 4200);
   later(function() { petalsOn = true; }, 4800);
   later(function() { butterflyOn = true; }, 5600);
 }
