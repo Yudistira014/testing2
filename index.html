@@ -798,6 +798,17 @@ svg#kebun{
 }
 
 #kebun.hold *{animation-play-state:paused !important}
+.ring-wrap{animation-name:ringUnfurl;animation-timing-function:cubic-bezier(.3,.7,.3,1)}
+@keyframes ringUnfurl{
+  0%{transform:scale(.06,.03) rotate(var(--pr,14deg));opacity:0}
+  22%{opacity:1}
+  72%{transform:scale(1.05,1.03) rotate(calc(var(--pr,14deg) * -.14))}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+/* Di HP potret: perbesar buket agar tidak kecil di bawah layar */
+@media (max-width:700px) and (max-aspect-ratio:4/5){
+  svg#kebun{width:132%;max-width:none;height:auto;max-height:100%}
+}
 /* Optimasi sentuh & performa HP */
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
 body{-webkit-touch-callout:none;contain:layout paint}
@@ -1206,7 +1217,7 @@ function drawRose(f, parent) {
   var p2 = {x: f.x - f.bend * 0.75, y: bY - (bY - f.y) * 0.74};
   var p3 = {x: f.x, y: f.y};
 
-  var unit = mk("g", {"class":"flower-unit" + (LITE && f.id !== "f1" && f.id !== "f2" && f.id !== "f3" ? " calm" : "")}, parent);
+  var unit = mk("g", {"class":"flower-unit"}, parent);
   unit.style.setProperty("--rx", f.bx + "px");
   unit.style.setProperty("--ry", bY + "px");
   unit.style.setProperty("--sway-amp", f.sway + "deg");
@@ -1276,19 +1287,24 @@ function drawRose(f, parent) {
 
   var petalIdx = 0;
   ringSpecs.forEach(function(L, li) {
-    var ringGroup;
+    var ringGroup, ringSubs = [];
     if (LITE) {
-      ringGroup = mk("g", {"class":"petal-wrap"}, head);
-      ringGroup.style.setProperty("--pr", ((li % 2 === 0 ? 1 : -1) * 22) + "deg");
-      ringGroup.style.setProperty("--pdur", "1.9s");
-      ringGroup.style.setProperty("--d", (baseDelay + li * 0.32) + "s");
+      ringGroup = null;
+      ringSubs = [];
+      for (var kk = 0; kk < 3; kk++) {
+        var sg2 = mk("g", {"class":"petal-wrap ring-wrap"}, head);
+        sg2.style.setProperty("--pr", ((kk === 1 ? -1 : 1) * (16 + li * 4 + kk * 5)) + "deg");
+        sg2.style.setProperty("--pdur", (1.75 + kk * 0.14) + "s");
+        sg2.style.setProperty("--d", (baseDelay + li * 0.27 + kk * 0.12) + "s");
+        ringSubs.push(sg2);
+      }
     } else {
       ringGroup = mk("g", li > 0 ? {filter:"url(#petalShadow)"} : {}, head);
     }
     for (var i = 0; i < L.n; i++) {
       var jitter = ((i * 37 + li * 19) % 7 - 3) * 1.4;
       var deg = L.rot + i * (360 / L.n) + jitter;
-      var rotG = mk("g", {transform:"rotate(" + deg.toFixed(1) + ")"}, ringGroup);
+      var rotG = mk("g", {transform:"rotate(" + deg.toFixed(1) + ")"}, LITE ? ringSubs[i % 3] : ringGroup);
       var pw = mk("g", LITE ? {} : {"class":"petal-wrap"}, rotG);
 
       var hLen = f.r * L.r * (0.96 + ((i + li) % 3) * 0.03);
