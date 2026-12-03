@@ -53,10 +53,8 @@ body{
   background:
     radial-gradient(45% 60% at 30% 45%, rgba(232,82,122,.10) 0%, transparent 70%),
     radial-gradient(40% 55% at 70% 35%, rgba(245,207,130,.08) 0%, transparent 70%);
-  filter:blur(36px);
   pointer-events:none;
   z-index:0;
-  animation:auroraDrift 16s ease-in-out infinite alternate;
 }
 @keyframes auroraDrift{
   0%{transform:translate3d(-3%, 0, 0) scale(1)}
@@ -111,8 +109,6 @@ canvas#fg-fx{z-index:4}
   text-align:center;
   padding:24px;
   background:radial-gradient(circle at 50% 48%, rgba(36,14,44,.72) 0%, rgba(7,4,14,.92) 72%);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
   transition:opacity 1.3s cubic-bezier(.22,1,.36,1), visibility 1.3s ease;
 }
 .intro-veil.opened{
@@ -213,10 +209,8 @@ canvas#fg-fx{z-index:4}
   margin-bottom:.5rem;
   opacity:0;
   transform:translateY(10px) scale(.97);
-  filter:blur(6px);
-  transition:opacity 1.8s cubic-bezier(.22,1,.36,1), transform 1.8s cubic-bezier(.22,1,.36,1), filter 1.8s ease;
+  transition:opacity 1.8s cubic-bezier(.22,1,.36,1), transform 1.8s cubic-bezier(.22,1,.36,1);
 }
-.title-wrap.show{filter:blur(0)}
 .ornament{
   position:relative;
   width:clamp(30px, 8vw, 84px);
@@ -253,8 +247,6 @@ h1{
   background-clip:text;
   -webkit-text-fill-color:transparent;
   color:transparent;
-  filter:drop-shadow(0 2px 14px rgba(10,4,18,.85)) drop-shadow(0 0 22px rgba(245,170,150,.3));
-  animation:titleShimmer 7s ease-in-out infinite;
 }
 @keyframes titleShimmer{
   0%,100%{background-position:0% 50%}
@@ -311,15 +303,13 @@ h1{
   display:inline-block;
   opacity:0;
   transform:translateY(12px) scale(.96);
-  filter:blur(6px);
-  transition:opacity .9s ease, transform .9s ease, filter .9s ease;
+  transition:opacity .9s ease, transform .9s ease;
   transition-delay:0s;
 }
 .lines p.show .w{
   opacity:1;
   transform:none;
-  filter:blur(0);
-  transition:opacity 1.1s ease, transform 1.1s cubic-bezier(.22,1,.36,1), filter 1.1s ease;
+  transition:opacity 1.1s ease, transform 1.1s cubic-bezier(.22,1,.36,1);
   transition-delay:calc(var(--i, 0) * .17s);
 }
 .lines p.last{
@@ -337,9 +327,6 @@ h1{
   color:transparent;
   -webkit-text-fill-color:transparent;
   padding:0 .06em;
-}
-.lines p.last.show .w{
-  filter:blur(0) drop-shadow(0 2px 10px rgba(8,4,16,.9)) drop-shadow(0 0 18px rgba(255,160,140,.5));
 }
 .heart-end{
   display:inline-block;
@@ -391,7 +378,6 @@ h1{
   transform:translateX(-50%) scale(.7);
   border-radius:50%;
   background:radial-gradient(circle, rgba(232,82,122,.22) 0%, rgba(245,207,130,.09) 42%, transparent 72%);
-  filter:blur(28px);
   opacity:0;
   pointer-events:none;
   z-index:1;
@@ -422,7 +408,6 @@ svg#kebun{
   overflow:visible;
   position:relative;
   z-index:2;
-  filter:drop-shadow(0 18px 34px rgba(0,0,0,.48));
 }
 
 /* Responsif layar pendek / landscape ponsel: teks di kiri, bunga penuh di kanan */
@@ -583,9 +568,7 @@ svg#kebun{
   align-items:center;
   justify-content:center;
   padding:20px;
-  background:rgba(7,3,14,.62);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
+  background:rgba(7,3,14,.84);
   opacity:0;
   visibility:hidden;
   transition:opacity .5s ease, visibility .5s ease;
@@ -662,9 +645,7 @@ svg#kebun{
   gap:2px;
   padding:4px 5px;
   border-radius:999px;
-  background:rgba(16,8,26,.42);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  background:rgba(16,8,26,.66);
   border:1px solid rgba(253,242,245,.15);
   box-shadow:0 8px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,235,242,.08);
   opacity:.74;
@@ -815,6 +796,16 @@ svg#kebun{
   .title-wrap,.eyebrow,.lines p .w,.heart-end{transition-duration:.01s !important;transition-delay:0s !important}
   h1,.heart-end{animation:none !important}
 }
+
+/* Optimasi sentuh & performa HP */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+body{-webkit-touch-callout:none;contain:layout paint}
+.stage,.garden-zone{contain:layout}
+.moon-glow{animation:none}
+.flower-unit.calm{animation:none}
+html.lite .dewdrop{animation:dewAppear 1.2s ease forwards}
+html.lite .open-btn{animation:none}
+html.lite .heart-end{animation:none}
 </style>
 </head>
 <body>
@@ -862,7 +853,7 @@ svg#kebun{
   </div>
 </div>
 
-<audio id="bgm" loop preload="auto">
+<audio id="bgm" loop preload="metadata">
   <source src="musik/Glenn Fredly - Romansa Ke Masa Depan (Official Lyric Video).mp3" type="audio/mpeg">
 </audio>
 
@@ -898,6 +889,11 @@ svg#kebun{
 </nav>
 
 <script>
+// Deteksi perangkat HP / spek rendah -> mode ringan otomatis
+var LITE = matchMedia("(pointer:coarse)").matches || innerWidth < 700 ||
+  (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+var LOW = LITE;
+if (LITE) document.documentElement.classList.add("lite");
 // =========================================================================
 // Ubah isi pesan & surat di sini.
 // Nama penerima bisa lewat alamat URL, misalnya: Kejutan Bunga Mekar.html#Sayang
@@ -1109,7 +1105,7 @@ function buildDefs(parent) {
 }
 
 function drawBackdropFoliage(parent) {
-  var bg = mk("g", {filter:"url(#softBlur)"}, parent);
+  var bg = mk("g", LITE ? {} : {filter:"url(#softBlur)"}, parent);
   var blades = [
     {x:95,  h:240, c:-35, w:26, op:0.35, d:0.1},
     {x:190, h:300, c:-20, w:34, op:0.42, d:0.2},
@@ -1136,7 +1132,7 @@ function drawBabysBreath(parent) {
     {bx:450, by:545, tx:508, ty:124, bend:18,  t:2.8}
   ];
   sprigs.forEach(function(sp, idx) {
-    var g = mk("g", {"class":"flower-unit"}, parent);
+    var g = mk("g", {"class":"flower-unit" + (LITE ? " calm" : "")}, parent);
     g.style.setProperty("--rx", sp.bx + "px");
     g.style.setProperty("--ry", sp.by + "px");
     g.style.setProperty("--sway-amp", (2.2 + idx * 0.25) + "deg");
@@ -1164,7 +1160,9 @@ function drawBabysBreath(parent) {
       twig.style.setProperty("--d", (sp.t + 1.0 + bi * 0.06) + "s");
       twig.style.setProperty("--dur", "0.7s");
 
-      var dot = mk("circle", {"class":"baby-dot", cx:bx, cy:by, r:b.r, fill:"#fff8fb", filter:"url(#softGlow)"}, g);
+      var dotAttrs = {"class":"baby-dot", cx:bx, cy:by, r:b.r, fill:"#fff8fb"};
+      if (!LITE) dotAttrs.filter = "url(#softGlow)";
+      var dot = mk("circle", dotAttrs, g);
       dot.style.setProperty("--d", (sp.t + 1.45 + bi * 0.09) + "s");
     });
   });
@@ -1207,7 +1205,7 @@ function drawRose(f, parent) {
   var p2 = {x: f.x - f.bend * 0.75, y: bY - (bY - f.y) * 0.74};
   var p3 = {x: f.x, y: f.y};
 
-  var unit = mk("g", {"class":"flower-unit"}, parent);
+  var unit = mk("g", {"class":"flower-unit" + (LITE && f.id !== "f1" && f.id !== "f2" && f.id !== "f3" ? " calm" : "")}, parent);
   unit.style.setProperty("--rx", f.bx + "px");
   unit.style.setProperty("--ry", bY + "px");
   unit.style.setProperty("--sway-amp", f.sway + "deg");
@@ -1277,7 +1275,7 @@ function drawRose(f, parent) {
 
   var petalIdx = 0;
   ringSpecs.forEach(function(L, li) {
-    var ringGroup = mk("g", {filter: li > 0 ? "url(#petalShadow)" : ""}, head);
+    var ringGroup = mk("g", (!LITE && li > 0) ? {filter:"url(#petalShadow)"} : {}, head);
     for (var i = 0; i < L.n; i++) {
       var jitter = ((i * 37 + li * 19) % 7 - 3) * 1.4;
       var deg = L.rot + i * (360 / L.n) + jitter;
@@ -1293,7 +1291,7 @@ function drawRose(f, parent) {
         "stroke-width": li === 0 ? "0.65" : "0.5"
       }, pw);
 
-      if (li <= 2 && !f.bud) {
+      if (li <= 2 && !f.bud && !LITE) {
         mk("path", {
           d:"M 0 " + (-hLen * 0.15) + " Q " + (-wLen * 0.12) + " " + (-hLen * 0.55) + ", " + (-wLen * 0.18) + " " + (-hLen * 0.85) +
             " M 0 " + (-hLen * 0.15) + " Q " + (wLen * 0.12) + " " + (-hLen * 0.55) + ", " + (wLen * 0.18) + " " + (-hLen * 0.85),
@@ -1318,7 +1316,9 @@ function drawRose(f, parent) {
   var heart = mk("g", {"class":"rose-heart"}, head);
   heart.style.setProperty("--d", (baseDelay + petalIdx * 0.048 + 0.08) + "s");
   var hr = f.r * (f.bud ? 0.22 : 0.19);
-  mk("circle", {r:hr, fill:"url(#p-" + f.pal + "-core)", filter:"url(#petalShadow)"}, heart);
+  var coreAttrs = {r:hr, fill:"url(#p-" + f.pal + "-core)"};
+  if (!LITE) coreAttrs.filter = "url(#petalShadow)";
+  mk("circle", coreAttrs, heart);
   mk("path", {
     d:"M " + (-hr * 0.55) + " " + (-hr * 0.1) +
       " C " + (-hr * 0.5) + " " + (-hr * 0.72) + ", " + (hr * 0.58) + " " + (-hr * 0.68) + ", " + (hr * 0.52) + " " + (hr * 0.08) +
@@ -1436,7 +1436,7 @@ function drawHeartShape(ctx, s) {
 // Ledakan hati saat "Aku sayang kamu" muncul
 heartBurstFn = function() {
   if (still) return;
-  for (var q = 0; q < 24; q++) {
+  for (var q = 0; q < (LOW ? 12 : 24); q++) {
     hearts.push(spawnHeart(W * (0.3 + Math.random() * 0.4), H * (0.7 + Math.random() * 0.12), true));
   }
   for (var m = 0; m < 3; m++) setTimeout(spawnMeteor, m * 500);
@@ -1451,7 +1451,7 @@ var butterfly = {
 };
 
 function resizeCanvases() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, LITE ? 1.5 : 2);
   W = Math.floor(innerWidth * DPR);
   H = Math.floor(innerHeight * DPR);
   bgCv.width = fgCv.width = W;
@@ -1461,7 +1461,7 @@ function resizeCanvases() {
 
 function initStars() {
   stars = [];
-  var count = Math.min(130, Math.floor((innerWidth * innerHeight) / 8500));
+  var count = Math.min(LITE ? 55 : 130, Math.floor((innerWidth * innerHeight) / 8500));
   for (var i = 0; i < count; i++) {
     stars.push({
       x: Math.random() * W,
@@ -1488,6 +1488,20 @@ function spawnMeteor(startX, startY) {
     decay: 0.018 + Math.random() * 0.012
   });
 }
+
+var glowSprite = (function() {
+  var c = document.createElement("canvas");
+  c.width = c.height = 64;
+  var x = c.getContext("2d");
+  var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,240,185,.95)");
+  g.addColorStop(0.35, "rgba(245,200,110,.42)");
+  g.addColorStop(1, "rgba(245,200,110,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return c;
+})();
+var fxFrame = 0, slowFrames = 0, lastT = 0, degraded = false;
 
 function spawnFirefly() {
   return {
@@ -1541,9 +1555,18 @@ function burstAt(clientX, clientY, color, count) {
   }
 }
 
-addEventListener("resize", resizeCanvases);
+var rsT = null, lastW = innerWidth, lastH = innerHeight;
+addEventListener("resize", function() {
+  clearTimeout(rsT);
+  rsT = setTimeout(function() {
+    if (Math.abs(innerWidth - lastW) > 40 || Math.abs(innerHeight - lastH) > 140) {
+      lastW = innerWidth; lastH = innerHeight;
+      resizeCanvases();
+    }
+  }, 200);
+});
 resizeCanvases();
-for (var k = 0; k < 40; k++) fireflies.push(spawnFirefly());
+for (var k = 0; k < (LITE ? 16 : 40); k++) fireflies.push(spawnFirefly());
 
 var lastTrailAt = 0;
 addEventListener("pointermove", function(e) {
@@ -1627,10 +1650,25 @@ function animateFX() {
   breezeCurrent += (breezeTarget - breezeCurrent) * 0.03;
 
   // 1. Langit berbintang & bintang jatuh
-  bgCx.clearRect(0, 0, W, H);
-  for (var i = 0; i < stars.length; i++) {
+  var nowT = performance.now();
+  if (lastT) {
+    var dtF = nowT - lastT;
+    if (dtF > 30) slowFrames++; else if (slowFrames > 0 && dtF < 20) slowFrames -= 0.5;
+  }
+  lastT = nowT;
+  if (!degraded && slowFrames > 45) {
+    degraded = true; LOW = true;
+    document.documentElement.classList.add("lite");
+    fireflies.length = Math.min(fireflies.length, 8);
+    var us = document.querySelectorAll(".flower-unit");
+    for (var ui = 0; ui < us.length; ui++) us[ui].classList.add("calm");
+  }
+  fxFrame++;
+  var needBg = meteors.length > 0 || fxFrame % 3 === 0 || fxFrame < 3;
+  if (needBg) bgCx.clearRect(0, 0, W, H);
+  for (var i = 0; needBg && i < stars.length; i++) {
     var st = stars[i];
-    if (!still) st.a += st.s;
+    if (!still) st.a += st.s * 3;
     bgCx.globalAlpha = 0.18 + 0.54 * (0.5 + 0.5 * Math.sin(st.a));
     bgCx.fillStyle = st.tint;
     bgCx.beginPath();
@@ -1679,22 +1717,15 @@ function animateFX() {
       if (ff.x > W + 15 * DPR) ff.x = -10 * DPR;
     }
     var glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ff.phase * 2.2));
-    var haloR = ff.r * 5.2;
-    var rad = fgCx.createRadialGradient(ff.x, ff.y, 0, ff.x, ff.y, haloR);
-    rad.addColorStop(0, "rgba(255, 240, 185, " + (0.9 * glow) + ")");
-    rad.addColorStop(0.35, "rgba(245, 200, 110, " + (0.42 * glow) + ")");
-    rad.addColorStop(1, "rgba(245, 200, 110, 0)");
-    fgCx.globalAlpha = 1;
-    fgCx.fillStyle = rad;
-    fgCx.beginPath();
-    fgCx.arc(ff.x, ff.y, haloR, 0, Math.PI * 2);
-    fgCx.fill();
+    var gsz = ff.r * 10.4;
+    fgCx.globalAlpha = glow;
+    fgCx.drawImage(glowSprite, ff.x - gsz / 2, ff.y - gsz / 2, gsz, gsz);
   }
 
   drawLuminousButterfly(fgCx);
 
   // Hati-hati kecil melayang naik dari buket (memudar sebelum mencapai teks)
-  if (heartsOn && !still && Math.random() < 0.035 && hearts.length < 26) {
+  if (heartsOn && !still && Math.random() < 0.035 && hearts.length < (LOW ? 12 : 26)) {
     hearts.push(spawnHeart());
   }
   for (var hi = hearts.length - 1; hi >= 0; hi--) {
@@ -1710,14 +1741,15 @@ function animateFX() {
     fgCx.translate(hh.x, hh.y);
     fgCx.rotate(Math.sin(hh.sway) * 0.35);
     fgCx.globalAlpha = hh.a * fade;
-    fgCx.shadowColor = hh.c;
-    fgCx.shadowBlur = 14 * DPR;
     fgCx.fillStyle = hh.c;
+    fgCx.globalAlpha = hh.a * fade * 0.22;
+    drawHeartShape(fgCx, hh.s * 1.8);
+    fgCx.globalAlpha = hh.a * fade;
     drawHeartShape(fgCx, hh.s * (0.85 + 0.15 * Math.sin(hh.age * 0.12)));
     fgCx.restore();
   }
 
-  if (petalsOn && !still && Math.random() < 0.048 && petals.length < 52) {
+  if (petalsOn && !still && Math.random() < 0.048 && petals.length < (LOW ? 22 : 52)) {
     petals.push(spawnPetal());
   }
   for (var p = petals.length - 1; p >= 0; p--) {
