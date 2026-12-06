@@ -238,7 +238,7 @@ h1{
   font-weight:400;
   letter-spacing:.02em;
   padding:0 .08em;
-  font-size:clamp(2.6rem, 7.4vw, 5rem);
+  font-size:clamp(2.05rem, 6vw, 4.3rem);
   margin:0;
   line-height:1.1;
   background:linear-gradient(100deg, #ffe3ea 0%, #ffc2d1 22%, #f5cf82 48%, #ffe9c4 58%, #ffc2d1 80%, #ffe3ea 100%);
@@ -316,8 +316,8 @@ h1{
   font-family:"Great Vibes","Caveat",cursive;
   font-style:normal;
   font-weight:400;
-  font-size:clamp(2.5rem, 7vw, 4.4rem);
-  line-height:1.1;
+  font-size:clamp(1.95rem, 5.4vw, 3.4rem);
+  line-height:1.18;
   letter-spacing:.01em;
 }
 .lines p.last .w{
@@ -870,8 +870,8 @@ html.lite .heart-end{animation:none}
 <!-- Tirai Pembuka Romantis -->
 <div class="intro-veil" id="introVeil">
   <div class="intro-eyebrow">Sebuah Kejutan Kecil</div>
-  <h2 class="intro-title" id="introNama">Untuk Sayang</h2>
-  <p class="intro-sub">Di bawah langit malam yang tenang, ada taman kecil yang sengaja tumbuh hanya untukmu.</p>
+  <h2 class="intro-title" id="introNama">Untuk Orang Istimewa</h2>
+  <p class="intro-sub">Jika harimu sedang terasa berat, tarik napas pelan—ada taman kecil yang mekar khusus untuk menyemangatimu malam ini.</p>
   <button class="open-btn" id="bukaKejutan" type="button">✦ Buka Kejutan ✦</button>
 </div>
 
@@ -969,22 +969,23 @@ var LOW = LITE;
 if (LITE) document.documentElement.classList.add("lite");
 // =========================================================================
 // Ubah isi pesan & surat di sini.
-// Nama penerima bisa lewat alamat URL, misalnya: Kejutan Bunga Mekar.html#Sayang
+// Nama penerima bisa lewat alamat URL, misalnya: index.html#NamaKamu
 // =========================================================================
 var PESAN = [
-  "Ada sesuatu yang tumbuh pelan-pelan sejak kamu datang.",
-  "Setiap kelopak ini adalah satu alasan aku jatuh cinta padamu.",
-  "Bersamamu, hari-hari biasa terasa seperti musim semi yang tak mau pergi.",
-  "Bunga ini mekar hanya untukmu.",
-  "Aku sayang kamu"
+  "Terima kasih sudah bertahan dan berjuang sejauh ini, kamu jauh lebih hebat dari yang kamu kira.",
+  "Di setiap langkahmu yang lelah, ingatlah selalu ada hati yang mendoakan dan bangga padamu.",
+  "Seperti mawar yang tetap mekar indah di malam gelap, cahayamu tak pernah benar-benar padam.",
+  "Jangan takut melangkah—aku akan selalu ada di sisimu, menemani setiap musim yang datang.",
+  "Tetap semangat, kamu begitu berarti"
 ];
 var SURAT_CINTA =
-  "Terima kasih sudah hadir dan membuat hal-hal sederhana terasa begitu berarti. " +
-  "Di antara riuhnya dunia, kamu selalu jadi tempat paling tenang untuk pulang. " +
-  "Semoga setiap kelopak yang mekar malam ini selalu mengingatkanmu betapa berharganya dirimu bagiku.";
-var TANDA_TANGAN = "Selalu mencintaimu, hari ini dan seterusnya.";
+  "Untuk kamu yang selalu berusaha melakukan yang terbaik, meski kadang dunia terasa begitu melelahkan—" +
+  "terima kasih sudah tetap melangkah sampai hari ini. Kamu tidak harus selalu kuat sendirian; " +
+  "istirahatlah sebentar jika lelah, lalu tersenyumlah lagi. Bagiku, kehadiranmu saja sudah menjadi " +
+  "hal terindah yang selalu membuat hariku jauh lebih bermakna.";
+var TANDA_TANGAN = "Selalu mendukungmu dan menyayangimu, hari ini dan seterusnya.";
 
-var NAMA = "Sayang";
+var NAMA = "Orang Istimewa";
 try {
   var h = decodeURIComponent(location.hash.slice(1));
   if (h) NAMA = h;
